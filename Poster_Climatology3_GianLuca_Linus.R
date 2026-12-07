@@ -2,7 +2,7 @@
 Cold summers of 1690s
 Poster Presentation, Climatology 3, HS26
 Gian Luca Eichmann, Linus Nützi
-04.12.2026
+07.12.2026
 """
 
 setwd("C:/Users/linus/OneDrive/Desktop/Uni/HS26/Geographie/Klima 3/Data/")
@@ -312,3 +312,96 @@ plot_map <- function(b, k, main, lon, lat, ord, pal = "RdBu", rev = TRUE) {
 #plot
 par(mfrow = c(2, 2))
 plot_map(b_temp_jja, 4, "Temp ~ VOLC (JJA)", lon, lat)
+
+
+
+####### VOLCANIC AEROSOL TIME SERIES (stratospheric AOD) (Claude)
+
+### Extract variables from the predictors table
+yr   <- predictors$YR
+volc <- predictors$VOLC.AOD.        # check names(predictors) if this fails
+
+### Create a time series object (annual resolution, 1421-2000)
+volc_ts <- ts(volc, start = min(yr), end = max(yr), frequency = 1)
+
+### Plot: full period
+par(mar = c(4.5, 4.5, 3, 1))
+plot(volc_ts, type = "h", lwd = 1.5, col = "firebrick",
+     xlab = "Year", ylab = "Stratospheric AOD",
+     main = "Volcanic aerosol forcing (1421-2000)",
+     las = 1)
+grid(col = "grey85")
+
+### Highlight the 1690s
+rect(1690, par("usr")[3], 1699, par("usr")[4],
+     col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
+text(1694.5, par("usr")[4] * 0.95, "1690s", col = "royalblue4", cex = 0.9)
+
+### Plot: zoom on 1650-1730 (for the poster)
+idx <- yr >= 1650 & yr <= 1730
+plot(yr[idx], volc[idx], type = "h", lwd = 3, col = "firebrick",
+     xlab = "Year", ylab = "Stratospheric AOD",
+     main = "Volcanic aerosol forcing around the 1690s", las = 1)
+rect(1690, par("usr")[3], 1699, par("usr")[4],
+     col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
+abline(h = 0, col = "grey40")
+grid(col = "grey85")
+
+### Quick check: largest eruptions in the record and in the 1690s
+top <- predictors[order(-predictors$VOLC.AOD.), ][1:10, c("YR", "VOLC.AOD.")]
+print(top)
+print(predictors[predictors$YR >= 1690 & predictors$YR <= 1699, c("YR", "VOLC.AOD.")])
+
+
+
+
+####### COMBINED PLOT: JJA temperature (left axis) + volcanic AOD (right axis)
+
+### Summer mean temperature, NH, 1612-1711
+yrs_all <- 1421:2008
+idx_yrs <- which(yrs_all >= 1612 & yrs_all <= 1711)
+idx_nh  <- which(lat >= 0)
+
+temp_sel   <- temp_3[ , idx_nh, idx_yrs, ]
+ts_jja     <- apply(temp_sel[,,,6:8], 3, mean) - 273.15   # one value per year, in °C
+years      <- yrs_all[idx_yrs]                              # 1612...1711
+
+### Volcanic AOD for the same years
+volc <- predictors$VOLC.AOD.[match(years, predictors$YR)]
+
+### Plot
+par(mar = c(5, 4.5, 4, 5))   # extra space on the right for the second axis
+
+
+# 1) Temperature on top, left axis
+plot(years, ts_jja, type = "l", lwd = 2, col = "black",
+     xlab = "", ylab = "Temperature (°C)", las = 1,
+     xlim = range(years),
+     main = "Summer (JJA) temperature, northern hemisphere, vs. volcanic aerosols, 1612-1711")
+
+# 2) Volcanic AOD first (bars in the front), right axis
+#    ylim upper bound is enlarged so the bars stay in the lower part of the plot
+par(new = TRUE)
+plot(years, volc, type = "h", lwd = 3, col = rgb(0.7, 0.1, 0.1, 0.6),
+     axes = FALSE, xlab = "", ylab = "",
+     ylim = c(0, max(volc) * 2.5), xlim = range(years))
+axis(4, las = 1, col.axis = "firebrick", col = "firebrick")
+mtext("Stratospheric AOD", side = 4, line = 3.5, col = "firebrick")
+
+
+# # 2) Temperature on top, left axis
+# par(new = TRUE)
+# plot(years, ts_jja, type = "l", lwd = 2, col = "black",
+#     xlab = "Year", ylab = "Temperature (°C)", las = 1,
+#     xlim = range(years),
+#     main = "Summer (JJA) temperature, northern hemisphere, vs. volcanic aerosols, 1612-1711")
+
+
+# 3) Highlight the 1690s
+rect(1690, par("usr")[3], 1699, par("usr")[4],
+     col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
+text(1694.5, par("usr")[4] * 0.95, "1690s", col = "royalblue4", cex = 0.9)
+
+
+legend("bottomleft", bty = "n", lwd = c(2, 3), col = c("black", "firebrick"),
+       legend = c("JJA temperature", "Volcanic AOD"))
