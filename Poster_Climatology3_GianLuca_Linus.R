@@ -47,135 +47,22 @@ totprec.jja <- apply(totprec_3[,,,6:8],c(1:3),mean)
 
 
 
-######## Plots
+######## Plotting
 
 
-##### Temperature Timeseries
-
-###1 dimensional, monthly means, 1690-1700 #works
-#Set indices
-yrs_all <- 1421:2008
-idx_yrs <- which(yrs_all >= 1690 & yrs_all <= 1700)
-idx_nh <- which(lat >= 0)                            # Nordhemisphäre
-
-#Select time and region: lon x lat_nh x 11 x 12
-sel <- temp_3[ , idx_nh, idx_yrs, ]
-
-#Mean lon und lat -> 11 x 12 (Jahr x Monat)
-ts_mat <- apply(sel, c(3,4), mean)
-
-# Timeseries: Jan 1690, Feb 1690, ..., Dec 1700
-ts_vec <- as.vector(t(ts_mat))
-time <- seq(1690, by = 1/12, length.out = length(ts_vec))
-
-length(ts_vec)   # 132
-
-#Convert to catholicism
-ts_vec_celsius <- ts_vec-273.15
-
-#Plot
-plot(time, ts_vec_celsius, type = "l",
-     main = "Monthly temperature means, northern hemisphere, 1690-1700",
-     xlab = "Year", ylab = "Temperature °C")
-
-
-
-###1 dimensional, summer means, 1600-1720 (maybe adjust for smaller timewindow) #works
-#set indices
-yrs_all <- 1421:2008
-idx_yrs <- which(yrs_all >= 1600 & yrs_all <= 1720)
-idx_nh <- which(lat >= 0)                            # Nordhemisphäre
-
-#Select time and region
-temp_sel <- temp_3[ , idx_nh, idx_yrs, ]
-
-#Mean lon und lat / year x summer months(JJA)
-ts_mat.jja <- apply(temp_sel[,,,6:8], c(3), mean)
-
-# Timeseries 1600-1720
-ts_vec.jja <- as.vector(t(ts_mat.jja))
-time <- seq(1600, by = 1, length.out = length(ts_vec.jja))
-
-length(ts_vec.jja)   # 121
-
-#Convert to catholicism
-ts_vec_celsius.jja <- ts_vec.jja-273.15
-
-#Plot
-plot(time, ts_vec_celsius.jja, type = "l",
-     main = "Summer temperature means (JJA), northern hemisphere, 1600-1720",
-     xlab = "Year", ylab = "Temperature °C")
-abline(v = c(1690, 1700),lty=2, lwd=1, col='steelblue')
-abline(v = 1695,lty=2, lwd=1, col='orange')
-
-
-
-###1 dimensional timeseries, summer mean temperature, 1421-2008 #works
-#Set index
-idx_nh <- which(lat >= 0)                            # Nordhemisphäre
-
-#Select time and region
-temp_sel <- temp_3[ , idx_nh, , ]
-
-#Mean lon und lat / year x summer months(JJA)
-ts_mat.jja <- apply(temp_sel[,,,6:8], c(3), mean)
-
-# Timeseries 1600-1720
-ts_vec.jja <- as.vector(t(ts_mat.jja))
-time <- seq(1421, by = 1, length.out = length(ts_vec.jja))
-
-length(ts_vec.jja)   # 588
-
-#Convert to catholicism
-ts_vec_celsius.jja <- ts_vec.jja-273.15
-
-#Plot
-plot(time, ts_vec_celsius.jja, type = "l",
-     main = "Summer temperature means (JJA), northern hemisphere, 1421-2008",
-     xlab = "Year", ylab = "Temperature °C")
-abline(v = c(1690, 1700),lty=2, lwd=1, col='steelblue')
-
-
-
-###1 dimensional, summer means, 1690-1700, Scottland (~55°N-61°N, 2°W-9°W) #works
-#set indices
-yrs_all <- 1421:2008
-idx_yrs <- which(yrs_all >= 1690 & yrs_all <= 1700)
-idx_lon <- which(lon >= 2 & lon <= 9)
-idx_lat <- which(lat >= 55 & lat <= 61)                            # Nordhemisphäre
-
-#Select time and region
-temp_sel <- temp_3[ idx_lon, idx_lat, idx_yrs, ]
-
-#Mean lon und lat / year x summer months(JJA)
-ts_mat.jja <- apply(temp_sel[,,,6:8], c(3), mean)
-
-# Timeseries 1600-1720
-ts_vec.jja <- as.vector(t(ts_mat.jja))
-time <- seq(1690, by = 1, length.out = length(ts_vec.jja))
-
-#Convert to catholicism
-ts_vec_celsius.jja <- ts_vec.jja-273.15
-
-#Plot
-plot(time, ts_vec_celsius.jja, type = "l",
-     main = "Summer temperature means (JJA), Scottland, 1690-1700",
-     xlab = "Year", ylab = "Temperature °C")
-
-
-
-
-##### Temperature anomalies summer months #works
-### NH, 1651-1750, reference period: 1721-1750
-#set indices
+##### Temperature anomalies summer months #used
+### EU, 1690-1699, reference period: 1721-1750
 yrs_all <- 1421:2008
 idx_yrs <- which(yrs_all >= 1695 & yrs_all <= 1704) # Nach belieben anpassen
-idx_nh <- which(lat >= 0)
-lat_nh <- lat[idx_nh]
+idx_lat <- which(lat >= 35 & lat <= 82)
+lat_eu <- lat[idx_lat]
+idx_lon <- which(lon >= -40 & lon <= 40)
+lon_eu <- lon[idx_lon]
 
 #Select time and region
-temp_4 <- temp_3[ , idx_nh, , ]
+temp_4 <- temp_3[idx_lon , idx_lat, , ]
 temp_sel <- temp_4[ , , idx_yrs,]
+
 
 #Mean summer months(JJA)
 temp.jja <- apply(temp_4[,,,6:8], c(1:3), mean)
@@ -190,173 +77,64 @@ ref_temp <- apply(temp.jja[,,ref_per],c(1:2),mean)
 anom_ts_mat.jja <- ts_mat.jja-ref_temp
 
 #prep plot
-x <- lon
-y <- rev(lat_nh)
-z <- anom_ts_mat.jja[,rev(1:length(lat_nh))] ### error, indizierung ausserhalb grenzen
-
-# plot
-mycol <- c("blue4","blue2","cornflowerblue","cadetblue2","azure2","bisque1","burlywood1","brown1","brown3","darkred")
-
-mylevs <- max(max(z),abs(min(z)))*(c(0:10)-5)/5
-filled.contour(x, y, z, levels = mylevs, col = mycol, plot.title = title(main = "Summer temperature anomalies (JJA), northern hemisphere, 1695-1704, ref: 1721-1750", xlab = "Longitude", ylab = "Latitude"),
-               plot.axes = {
-                 axis(1, at = c(-180, -120, -60, 0, 60, 120, 180))
-                 axis(2, at = c(0,15,30,45,60,75,90))
-                 map("world", interior = FALSE, add = TRUE)
-               }
-)
-
-
-
-
-######## Temperature Correlations Scottland (5°W, 60°N) #works
-
-selyrs_temp <- which(yrs_all >= 1695 & yrs_all <= 1700)
-
-### Coordinates gridcell
-clon <- 355     #change manually
-clon <- ifelse(clon > 180, clon -360, clon)
-clat <- 60     #change manually
-
-lon_index=which.min(abs(lon-clon))
-lat_index=which.min(abs(lat-clat))
-
-### selecting gridcell: 
-temp.jja <- apply(temp_3[,,,6:8], c(1:3), mean)
-
-location_temp <- temp.jja[lon_index,lat_index,selyrs_temp]
-plotfield_temp <- apply(temp.jja[,,selyrs_temp],c(1,2),cor,location_temp)
-
-
-###### Plotting
-### Prepare plotting
-x <- lon
-y <- rev(lat)
-z <- plotfield_temp[,rev(1:length(lat))]
-
-### plot
-mycol <- c("blue4","blue2","cornflowerblue","cadetblue2","azure2","bisque1","burlywood1","brown1","brown3","darkred")
-mylevs <- max(max(z),abs(min(z)))*(c(0:10)-5)/5
-filled.contour(x,y,z,levels=mylevs,col=mycol,plot.axes={map("world",interior=F,add=T)}, plot.title = title(main = "Temperature Correlation Scottland, Jun-Aug 1695-1700"))
-
-
-
-
-######## Regression analysis volcanic forcing  #doesn't work; error (perfekte oder fastperfekte Multikollinearität)
-
-### do new time axes (yr)
-yr <- c(1690:1700)
-
-### apply to predictors
-selyrs_predictors <- predictors[predictors$YR %in% yr, 2:4]
-
-### response:
-
-# Add a column of ones to represent the intercept.
-x <- as.matrix(cbind(1,selyrs_predictors))
-
-#adjust dims
-yrs_all <- 1421:2008
-idx_yrs <- which(yrs_all >= 1690 & yrs_all <= 1700)
-
-y <- temp.jja[,,idx_yrs]
-
-dim(temp.jja)
-dim(y)
-dim(x)
-
-xm <- solve(t(x)%*%x)%*%t(x)  ###ERROR:Fehler in solve.default(t(x) %*% x) : 
-#System ist für den Rechner singulär: reziproke Konditionszahl = 1.57048e-16
-dim(xm)
-
-
-#### regression
-b <- apply(y, c(1:2), function(fy,fx) lm(fy~fx)$coef,as.matrix(selyrs_predictors))
-
-b_tsi  <- b[2, , ]
-b_co2  <- b[3, , ]
-b_volc <- b[4, , ]
-
-lat <- rev(lat) 
-b <- b[ , , dim(b)[3]:1]
-
-
-regmap <- function(field, idx_yrs, xm) {
-  apply(field[ , , idx_yrs], c(1,2), "%*%", t(xm))
-}
-b_temp_jja  <- regmap(temp.jja, idx_yrs, xm)
-
-
-### prepare plot
-lon2 <- ifelse(lon > 180, lon - 360, lon)
-ord  <- order(lon2)          # reorder longitude to rising values
-lon2 <- lon2[ord]
-
-plot_map <- function(b, k, main, lon, lat, ord, pal = "RdBu", rev = TRUE) {
-  z <- b[k, ord, ]
-  zmax   <- max(abs(z), na.rm = TRUE)
-  mylevs <- seq(-zmax, zmax, length.out = 22)
-  mycol  <- hcl.colors(21, pal, rev = rev)
-  
-  filled.contour(
-    x = lon, y = lat, z = z,
-    levels = mylevs, col = mycol,
-    plot.title = title(main = main, xlab = "Longitude", ylab = "Latitude"),
-    plot.axes  = {
-      axis(1); axis(2)                      
-      map("world", interior = FALSE, add = TRUE)
-    }
-  )
-}
+x <- lon_eu
+y <- rev(lat_eu)
+z <- anom_ts_mat.jja[,rev(1:length(lat_eu))] ### error, indizierung ausserhalb grenzen
 
 #plot
-par(mfrow = c(2, 2))
-plot_map(b_temp_jja, 4, "Temp ~ VOLC (JJA)", lon, lat)
+pal_t <- colorRampPalette(c("blue4", "white", "darkred"))
+
+mylevs <- max(max(z), abs(min(z))) * (c(0:10) - 5) / 5
+filled.contour(x, y, z, levels = mylevs, col = pal_t(length(mylevs)-1),
+               xlab = "Longitude", ylab = "Latitude",
+               plot.axes = { axis(1); axis(2); map("world", add = TRUE) })
 
 
 
-####### VOLCANIC AEROSOL TIME SERIES (stratospheric AOD) (Claude)
+######## SLP anomalies 1695
+### EU, 1690-1699, reference period: 1721-1750
+#set indices
+yrs_all <- 1421:2008
+idx_yrs <- which(yrs_all >= 1690 & yrs_all <= 1699) # Nach belieben anpassen
+idx_lat <- which(lat >= 35 & lat <= 82)
+lat_eu <- lat[idx_lat]
+idx_lon <- which(lon >= -40 & lon <= 40)
+lon_eu <- lon[idx_lon]
 
-### Extract variables from the predictors table
-yr   <- predictors$YR
-volc <- predictors$VOLC.AOD.        # check names(predictors) if this fails
+#Select time and region
+slp_4 <- slp_3[idx_lon, idx_lat, , ]
+slp_sel <- slp_4[ , , idx_yrs,]
 
-### Create a time series object (annual resolution, 1421-2000)
-volc_ts <- ts(volc, start = min(yr), end = max(yr), frequency = 1)
-
-### Plot: full period
-par(mar = c(4.5, 4.5, 3, 1))
-plot(volc_ts, type = "h", lwd = 1.5, col = "firebrick",
-     xlab = "Year", ylab = "Stratospheric AOD",
-     main = "Volcanic aerosol forcing (1421-2000)",
-     las = 1)
-grid(col = "grey85")
-
-### Highlight the 1690s
-rect(1690, par("usr")[3], 1699, par("usr")[4],
-     col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
-text(1694.5, par("usr")[4] * 0.95, "1690s", col = "royalblue4", cex = 0.9)
-
-### Plot: zoom on 1650-1730 (for the poster)
-idx <- yr >= 1650 & yr <= 1730
-plot(yr[idx], volc[idx], type = "h", lwd = 3, col = "firebrick",
-     xlab = "Year", ylab = "Stratospheric AOD",
-     main = "Volcanic aerosol forcing around the 1690s", las = 1)
-rect(1690, par("usr")[3], 1699, par("usr")[4],
-     col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
-abline(h = 0, col = "grey40")
-grid(col = "grey85")
-
-### Quick check: largest eruptions in the record and in the 1690s
-top <- predictors[order(-predictors$VOLC.AOD.), ][1:10, c("YR", "VOLC.AOD.")]
-print(top)
-print(predictors[predictors$YR >= 1690 & predictors$YR <= 1699, c("YR", "VOLC.AOD.")])
+#Mean summer months(JJA)
+slp.jja <- apply(slp_4[,,,6:8], c(1:3), mean)
+slp_mat.jja <- apply(slp_sel[,,,6:8], c(1:2), mean)
 
 
+#reference period
+ref_per <- which(yrs_all >= 1721 & yrs_all <= 1750)  #nach belieben anpassen
+ref_slp <- apply(slp.jja[,,ref_per],c(1:2),mean)
+
+#anomalies
+anom_slp_mat.jja <- slp_mat.jja-ref_slp
+
+#prep plot
+x <- lon_eu
+y <- rev(lat_eu)
+z <- anom_slp_mat.jja[,rev(1:length(lat_eu))]
 
 
-####### COMBINED PLOT: JJA temperature (left axis) + volcanic AOD (right axis)
+#plot
+pal_p <- colorRampPalette(c("purple4", "white", "saddlebrown"))
 
+mylevs <- max(max(z), abs(min(z))) * (c(0:10) - 5) / 5
+filled.contour(x, y, z, levels = mylevs, col = pal_p(length(mylevs)-1),
+               xlab = "Longitude", ylab = "Latitude",
+               plot.axes = { axis(1); axis(2); map("world", add = TRUE) })
+
+
+
+
+####### VOLCANIC AEROSOL TIME SERIES (stratospheric AOD), COMBINED PLOT (Claude)
 ### Summer mean temperature, NH, 1612-1711
 yrs_all <- 1421:2008
 idx_yrs <- which(yrs_all >= 1612 & yrs_all <= 1711)
@@ -376,8 +154,7 @@ par(mar = c(5, 4.5, 4, 5))   # extra space on the right for the second axis
 # 1) Temperature on top, left axis
 plot(years, ts_jja, type = "l", lwd = 2, col = "black",
      xlab = "", ylab = "Temperature (°C)", las = 1,
-     xlim = range(years),
-     main = "Summer (JJA) temperature, northern hemisphere, vs. volcanic aerosols, 1612-1711")
+     xlim = range(years))
 
 # 2) Volcanic AOD first (bars in the front), right axis
 #    ylim upper bound is enlarged so the bars stay in the lower part of the plot
@@ -403,5 +180,57 @@ rect(1690, par("usr")[3], 1699, par("usr")[4],
 text(1694.5, par("usr")[4] * 0.95, "1690s", col = "royalblue4", cex = 0.9)
 
 
-legend("bottomleft", bty = "n", lwd = c(2, 3), col = c("black", "firebrick"),
-       legend = c("JJA temperature", "Volcanic AOD"))
+
+
+########## crazy analysis (inkl. SNAO Index)
+
+####### 0) SETUP (assumes your preprocessing script has been run) ##############
+install.packages("relaimpo")
+
+library(ncdf4); library(maps); library(abind)
+library(relaimpo); library(boot)
+set.seed(1)
+
+yrs <- 1421:2008
+stopifnot(dim(temp_3)[3]    == length(yrs),
+          dim(slp_3)[3]     == length(yrs),
+          dim(totprec_3)[3] == length(yrs),
+          all(c("YR", "TSI.W.m2.", "VOLC.AOD.") %in% names(predictors)))
+print(ncatt_get(f3, "totprec", "units")$value)   # expect "kg m-2 s-1" (conversion below assumes this)
+
+lon180 <- ifelse(lon > 180, lon - 360, lon)
+
+### Domains
+# SNAO index: North Atlantic / Europe (cannot be shrunk to the European box)
+snao_x <- which(lon180 >= -70 & lon180 <= 50)
+snao_y <- which(lat >= 25 & lat <= 70)
+# Analysis region: Europe, -30 to 40 E, 35 to 72 N (sorted ascending for plotting)
+eu_x <- which(lon180 >= -30 & lon180 <= 40); eu_x <- eu_x[order(lon180[eu_x])]
+eu_y <- which(lat >= 35 & lat <= 72);        eu_y <- eu_y[order(lat[eu_y])]
+lon_eu <- lon180[eu_x]
+lat_eu <- lat[eu_y]
+w_eu   <- cos(lat_eu * pi / 180)
+
+####### 1) SNAO INDEX = PC1 of JJA SLP #########################################
+slp_jja <- apply(slp_3[, , , 6:8], c(1, 2, 3), mean)           # lon x lat x year
+
+X  <- t(matrix(slp_jja[snao_x, snao_y, ], ncol = length(yrs))) # year x gridpoint
+wv <- rep(sqrt(cos(lat[snao_y] * pi / 180)), each = length(snao_x))
+pca  <- prcomp(sweep(scale(X, scale = FALSE), 2, wv, "*"))
+snao <- as.numeric(scale(pca$x[, 1]))
+print(summary(pca)$importance[, 1:3])                          # variance explained by PC1-3
+
+# Fix the sign using pressure only (not temperature/precip, to avoid circularity):
+# convention here: positive SNAO = higher SLP over NW Europe (anticyclonic)
+nw_x <- which(lon180 >= -10 & lon180 <= 20); nw_y <- which(lat >= 50 & lat <= 65)
+slp_nw <- apply(slp_jja[nw_x, nw_y, ], 3, mean)
+if (cor(snao, slp_nw) < 0) snao <- -snao
+
+
+### plotting SNAO index
+plot(yrs, snao, type = "l", xlab = "Year", ylab = "SNAO index (SD)", xlim = c(1612, 1711))
+abline(h = 0, col = "grey50")
+# Highlight the 1690s
+rect(1690, par("usr")[3], 1699, par("usr")[4],
+     col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
+text(1694.5, par("usr")[4] * 0.95, "1690s", col = "royalblue4", cex = 0.9)
