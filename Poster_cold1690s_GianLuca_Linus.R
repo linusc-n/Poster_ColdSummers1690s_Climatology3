@@ -16,7 +16,8 @@ library(boot)
 set.seed(1)
 
 ####### READ
-setwd("C:/Users/linus/OneDrive/Desktop/Uni/HS26/Geographie/Klima 3/Data/")
+
+#setwd("C:/Users/...")
 
 ### Read netcdf files 
 f1 <- nc_open("ModE-RA_ensmean_slp_abs_1420-2009.nc")
