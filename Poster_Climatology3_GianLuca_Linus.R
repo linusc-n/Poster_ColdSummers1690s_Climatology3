@@ -15,6 +15,7 @@ library(relaimpo)
 library(boot)
 set.seed(1)
 
+
 ####### READ
 #setwd("C:/Users/...")
 
@@ -34,7 +35,7 @@ lat <- f1$dim[[3]]$vals
 
 ### Set indices
 yrs_all <- 1421:2008
-idx_yrs <- which(yrs_all >= 1690 & yrs_all <= 1699) # Nach belieben anpassen
+idx_yrs <- which(yrs_all >= 1690 & yrs_all <= 1699)
 idx_lat <- which(lat >= 35 & lat <= 82)
 lat_eu <- lat[idx_lat]
 idx_lon <- which(lon >= -40 & lon <= 40)
@@ -48,6 +49,7 @@ temp <- ncvar_get(f2, varid="temp2")
 slp_2 <- array(slp,dim=c(length(lon),length(lat),12,length(time)/12))
 temp_2 <- array(temp,dim=c(length(lon),length(lat),12,length(time)/12))
 
+# Rearrange to lon, lat, year, month
 slp_3 <- aperm(slp_2,c(1,2,4,3))
 temp_3 <- aperm(temp_2,c(1,2,4,3))
 
@@ -121,12 +123,12 @@ filled.contour(x, y, z_anom_slp, levels = mylevs, col = pal_p(length(mylevs)-1),
 
 ### Adjust indices
 idx_yrs_cen <- which(yrs_all >= 1612 & yrs_all <= 1711)
-years      <- yrs_all[idx_yrs_cen]
-idx_nh  <- which(lat >= 0)
+years <- yrs_all[idx_yrs_cen]
+idx_nh <- which(lat >= 0)
 
 ### Summer mean temperature in °C
-temp_sel_cen   <- temp_3[ , idx_nh, idx_yrs_cen, ]
-ts_jja     <- apply(temp_sel_cen[,,,6:8], 3, mean) - 273.15
+temp_sel_cen <- temp_3[ , idx_nh, idx_yrs_cen, ]
+ts_jja <- apply(temp_sel_cen[,,,6:8], 3, mean) - 273.15
 
 ### Volcanic AOD for the same years
 volc <- predictors$VOLC.AOD.[match(years, predictors$YR)]
