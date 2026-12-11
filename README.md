@@ -54,7 +54,10 @@ This plot shows how volcanic activity shown through the AOD affects temperatures
 ### SNAO Index
 For the calculation of the SNAO index, we enlarged the area of interest to 70°W-50°E and 25°N-75°N as to cover more of the area where SNAO occurs and which is typically affected by the phenomenon. The SNAO index was calculated as as the first principal component of the summer-mean SLP over the northern Atlantic. The columns are multiplied by sqrt(cos(latitude)) (wv), so that the PCA, which works on the covariance matrix, effectively weights grid cells by area. PC1 is taken as the SNAO index  and standardised to a mean 0 and standard deviation 1. Finally, as the sign of PC is arbitrary, it was adjusted 
 so that a positive index corresponds to higher SLP over northwestern Europe. The plot shows positive anomalies during the 1690s with a tendency towards more a negative SNAO, the latter also being observed in other literature (D'Arrigo et al., 2020).
- 
+
+### Decomposition of temperature anomalies
+To explain the temperature anomalies, we split them into contributions from volcanic forcing, SNAO, solar forcing, CO2 forcing and an unexplained remainder for internal variability. First, a weighted mean of JJA temperature is built, that then is regressed on SNAO, volcanic AOD, the previous year's AOD, solar and CO2 forcing. The regression is made using the whole pre-industrial period in the data, dating from 1421-1850, but is then multiplied with each coefficient by the respective predictor's 1690-1699 anomaly relative to 1721-1750. It shows, that most of the cooling is effectively due to the volcanic stratospheric AOD and that the influence of the other factors is indeed only very little.
+
 ## References
 Brönnimann, S. (2015). Climatic Changes Since 1700 (Vol. 55). Springer. https://doi.org/10.1007/978-3-319-19042-6
 
@@ -72,4 +75,4 @@ Rydval, M., Loader, N. J., Gunnarson, B. E., Druckenbrod, D. L., Linderholm, H. 
 Valler, V., Franke, J., Brugnara, Y., Samakinwa, E., Hand, R., Lundstad, E., Burgdorf, A.-M., Lipfert, L., Friedman, A. R., & Brönnimann, S. (2024). ModE-RA: A global monthly paleo-reanalysis of the modern era 1421 to 2008. Scientific Data, 11(1), 36. https://doi.org/10.1038/s41597-023-02733-8
 
 ## AI Usage
-Claude was used for help in the understanding of data and for help with the coding of the combined temperature and stratospheric AOD plot and the SNAO index, as well as general error location and correction if it was not possible for us to do so on our own. 
+Claude was used for help in the understanding of data and for help with the coding of the combined temperature and stratospheric AOD plot and the SNAO index, the totalitiy of the decomposition of the temperature anomalies, as well as general error location and correction if it was not possible for us to do so on our own. 
