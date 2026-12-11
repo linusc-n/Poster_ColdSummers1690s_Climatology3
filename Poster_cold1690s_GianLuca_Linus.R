@@ -2,7 +2,7 @@
 Cold summers of 1690s
 Poster Presentation, Climatology 3, HS26
 Gian Luca Eichmann, Linus Nützi
-10.12.2026
+11.12.2026
 """
 
 
@@ -205,3 +205,58 @@ abline(h = 0, col = "grey50")
 rect(1690, par("usr")[3], 1699, par("usr")[4],
      col = rgb(0.2, 0.4, 0.9, 0.15), border = NA)
 text(1694.5, par("usr")[4] * 0.95, "1690s", col = "royalblue4", cex = 0.9)
+
+
+
+
+####### Decomposition of temperature anomalies
+
+stopifnot(exists("temp.jja"), exists("snao"), ncol(predictors) == 4,
+          dim(temp.jja)[3] == length(yrs_all), length(snao) == length(yrs_all))
+names(predictors) <- c("YR", "TSI", "CO2", "VOLC")   # replaces the auto-generated names
+
+### Europe-mean JJA temperature (cos-lat weighted), degC
+w    <- cos(lat_eu * pi / 180)
+Tjja <- apply(temp.jja, 3, function(m) sum(sweep(m, 2, w, "*")) / (nrow(m) * sum(w))) - 273.15
+
+### Predictor table (VOLC also lagged by one year)
+d_all <- data.frame(year = yrs_all, Tjja = Tjja, SNAO = snao,
+                    VOLC = predictors$VOLC[match(yrs_all, predictors$YR)],
+                    TSI  = predictors$TSI [match(yrs_all, predictors$YR)],
+                    CO2  = predictors$CO2 [match(yrs_all, predictors$YR)])
+d_all$VOLC1 <- c(NA, head(d_all$VOLC, -1))
+d <- na.omit(d_all[d_all$year <= 1850, ])
+
+### Regression on the full pre-1851 period
+vars <- c("SNAO", "VOLC", "VOLC1", "TSI", "CO2")
+fit  <- lm(reformulate(vars, "Tjja"), data = d)
+print(summary(fit))
+
+### Decompose the 1690-1699 anomaly (relative to 1721-1750)
+per <- d$year %in% 1690:1699
+ref <- d$year %in% 1721:1750
+dX  <- colMeans(d[per, vars]) - colMeans(d[ref, vars])   # predictor anomalies
+contrib <- coef(fit)[vars] * dX                          # degC per predictor
+obs     <- mean(d$Tjja[per]) - mean(d$Tjja[ref])         # observed anomaly
+
+parts <- c(SNAO        = contrib[["SNAO"]],
+           Volcanic    = contrib[["VOLC"]] + contrib[["VOLC1"]],
+           Solar_CO2   = contrib[["TSI"]] + contrib[["CO2"]],
+           Unexplained = obs - sum(contrib))
+res <- c(parts, Observed = obs)
+print(round(rbind(degC = res, share_pct = 100 * res / obs), 3))
+
+### Uncertainty: moving-block bootstrap of the contributions (10-year blocks)
+stat <- function(x) coef(lm(reformulate(vars, "Tjja"), data = as.data.frame(x)))[vars] * dX
+bt   <- tsboot(d[, c("Tjja", vars)], stat, R = 1000, l = 10, sim = "fixed")
+colnames(bt$t) <- vars
+q <- c(0.05, 0.5, 0.95)
+print(round(rbind(SNAO      = quantile(bt$t[, "SNAO"], q),
+                  Volcanic  = quantile(bt$t[, "VOLC"] + bt$t[, "VOLC1"], q),
+                  Solar_CO2 = quantile(bt$t[, "TSI"] + bt$t[, "CO2"], q)), 3))
+
+### Plot
+barplot(res, col = c("royalblue4", "firebrick", "goldenrod", "grey70", "black"), las = 1,
+        ylab = "JJA temperature anomaly (degC)",
+        main = "Europe, 1690-1699 relative to 1721-1750")
+abline(h = 0)
